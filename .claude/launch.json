@@ -6,6 +6,12 @@
       "runtimeExecutable": "wsl",
       "runtimeArgs": ["-d", "Ubuntu", "--", "bash", "-lc", "cd ~/projects/pete-production-analyzer && source ~/.venvs/well-log/bin/activate && streamlit run app.py --server.headless true --server.port 8501"],
       "port": 8501
+    },
+    {
+      "name": "dash",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": ["-d", "Ubuntu", "--", "bash", "-lc", "cd ~/projects/pete-production-analyzer && source ~/.venvs/well-log/bin/activate && python dash_app.py"],
+      "port": 8050
     }
   ]
 }

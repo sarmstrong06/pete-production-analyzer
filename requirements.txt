@@ -4,6 +4,8 @@ scipy
 matplotlib
 plotly
 streamlit
+dash>=4.5
+dash-mantine-components>=3.0
 requests
 lasio
 fpdf2

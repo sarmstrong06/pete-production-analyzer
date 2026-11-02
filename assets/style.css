@@ -1,0 +1,49 @@
+/* Dash serves this file automatically. Colors come from Mantine's CSS variables,
+   so everything follows the light/dark switch. */
+
+body { font-feature-settings: "cv11", "ss01"; }
+
+/* Summary verdict card: colored edge for good / bad NPV */
+.hero { border-left-width: 5px !important; }
+.hero-good { border-left-color: var(--mantine-color-teal-6) !important; }
+.hero-bad { border-left-color: var(--mantine-color-red-6) !important; }
+.mini { background: var(--mantine-color-default-hover); border-color: transparent !important; }
+
+.kpi { height: 100%; }
+
+/* LAS upload box */
+.dropzone { border-style: dashed !important; cursor: pointer; transition: border-color .15s; }
+.dropzone:hover { border-color: var(--mantine-color-petro-5) !important; }
+
+/* Dim a result panel while its callback is running */
+[data-dash-is-loading="true"] { opacity: .55; transition: opacity .2s; }
+
+/* Editable tables (dash_table) styled like Mantine tables */
+.table-wrap .dash-spreadsheet-container * { font-family: inherit !important; }
+.table-wrap .dash-spreadsheet-container .dash-spreadsheet-inner th,
+.table-wrap .dash-spreadsheet-container .dash-spreadsheet-inner td {
+  background-color: var(--mantine-color-body) !important;
+  color: var(--mantine-color-text) !important;
+  border-color: var(--mantine-color-default-border) !important;
+  font-family: inherit !important;
+  font-size: 14px;
+  padding: 8px 10px !important;
+}
+.table-wrap .dash-spreadsheet-container .dash-spreadsheet-inner th {
+  background-color: var(--mantine-color-default-hover) !important;
+  font-weight: 600;
+}
+.table-wrap .dash-spreadsheet-container .dash-spreadsheet-inner td.focused {
+  background-color: var(--mantine-color-petro-light) !important;
+}
+.table-wrap .dash-spreadsheet-container .dash-spreadsheet-inner td input {
+  color: var(--mantine-color-text) !important;
+  background: transparent !important;
+}
+.table-wrap .dash-spreadsheet-container .dash-spreadsheet-inner td.dash-delete-cell {
+  color: var(--mantine-color-dimmed) !important;
+}
+
+/* Plotly modebar: quieter */
+.modebar { opacity: .5; }
+.modebar:hover { opacity: 1; }

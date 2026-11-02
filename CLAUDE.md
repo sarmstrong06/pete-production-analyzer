@@ -50,9 +50,10 @@ Architecture decisions:
 - `production/economics.py`: monthly DCF, IRR (bracket searched outward from 0%), breakeven on either product's price, yearly price decks, FRED price loaders.
 - `production/appraisal.py`: history + forecast volumes for either product, historical-then-deck pricing, recovery factor check.
 - Tests: `python -m pytest` (no network). `tests/test_app.py` runs the dashboard headlessly with Streamlit's AppTest.
-- `app.py`: Streamlit dashboard. `fetch_data.py`: refreshes `data/`.
+- `dash_app.py`: Dash + Dash Mantine Components dashboard (the main one; `python dash_app.py`, port 8050). Callbacks only; the work is in `dashboard/`: `config.py` (constants), `model.py` (`appraise(p)` runs the whole chain for one input dict with no UI code, plus `monte_carlo`, `report` for the PDF, cached network lookups), `defaults.py` (starting input values), `layout.py` (page; every appraisal input has id `{"type": "p", "name": ...}` so one callback collects them all), `views.py` and `figures.py` (result cards and charts, light/dark aware). Gotchas: DMC 3 needs React 19 (`_dash_renderer._set_react_version("19.2.4")`); Tabs need `keepMountedMode="display-none"` or hidden tabs keep stale results; never pass `c=None` to `dmc.Text`.
+- `app.py`: the original Streamlit dashboard, kept until the Dash one replaces it. `fetch_data.py`: refreshes `data/`.
 - Both projects live in the WSL Ubuntu filesystem at `~/projects/` (Windows path `\\wsl.localhost\Ubuntu\home\jojoz\projects\`). There are no Windows copies.
 - Python runs in WSL Ubuntu (`~/.venvs/well-log`, shared with the log reader), not Windows. Run commands via `wsl -d Ubuntu -- bash -lc "cd ~/projects/pete-production-analyzer && ..."`; complex Python is easiest as a script file, since PowerShell → bash quoting breaks inline code.
-- `.claude/launch.json` defines the `dashboard` preview server (Streamlit on port 8501).
+- `.claude/launch.json` defines the `dash` preview server (port 8050) and `dashboard` (Streamlit, port 8501).
 
 The log reader provides `welllog.petrophysics.pay_flag` (cutoffs: VSH ≤ 0.4, PHI ≥ 0.08, SW ≤ 0.5; missing data never counts as pay) and `welllog.volumetrics.net_pay_summary` / `ooip`. Use these rather than reimplementing them.

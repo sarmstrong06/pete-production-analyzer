@@ -57,10 +57,12 @@ the log reader immediately. The Kansas API lookup needs the lease index that
 ## Run
 
 ```bash
-streamlit run app.py
+python dash_app.py
 ```
 
-Then open http://localhost:8501.
+Then open http://localhost:8050. This is the dashboard built with Plotly Dash and
+Dash Mantine Components (light and dark themes). The original Streamlit version
+still works too: `streamlit run app.py`, then http://localhost:8501.
 
 ## Tests
 
@@ -73,8 +75,9 @@ against hand calculations, the IRR and breakeven solvers, price decks, type
 curves (recovering a known shared decline), the vectorized Monte Carlo cash flow
 (against the regular one), the PDF builder, the recovery factor verdicts, and the
 RRC page parsing (against saved copies of real RRC pages in `tests/fixtures/`).
-`tests/test_app.py` runs the whole dashboard headlessly for every well type and
-mode, including the uncertainty tab and the PDF report. No test uses the network.
+`tests/test_app.py` runs the whole Streamlit dashboard headlessly for every well type and
+mode, including the uncertainty tab and the PDF report; `tests/test_dash_app.py` does
+the same for the Dash version's calculations and views. No test uses the network.
 
 ## Data
 
