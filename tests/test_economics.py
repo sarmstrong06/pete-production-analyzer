@@ -181,3 +181,29 @@ def test_deck_prices_feed_cash_flow():
     vol = volumes([1000, 1000])
     cf = cash_flow(vol, Assumptions(), oil_prices=price_deck(vol["date"], [2026], [80.0]))
     assert cf["oil_price"].tolist() == pytest.approx([78.5, 78.5])
+
+
+def test_zero_and_missing_production_with_capex():
+    """No oil at all: only the capex month remains, and summary stats stay defined or NaN."""
+    a = Assumptions()
+    cf = cash_flow(volumes([np.nan, 0.0, 0.0]), a, include_capex=True)
+    assert len(cf) == 1
+    assert cf["net_revenue"].iloc[0] == 0
+    assert cf["net_cf"].iloc[0] == pytest.approx(-(a.capex + a.loe_fixed))
+    s = summarize(cf)
+    assert s.net_oil == 0 and np.isnan(s.irr) and np.isnan(s.payout_months)
+    assert s.npv < 0
+
+
+def test_working_interest_scales_capex_and_loe():
+    full = cash_flow(volumes([5000]), Assumptions(), include_capex=True)
+    half = cash_flow(volumes([5000]), Assumptions(working_interest=0.5), include_capex=True)
+    assert half["capex"].iloc[0] == pytest.approx(0.5 * full["capex"].iloc[0])
+    assert half["loe"].iloc[0] == pytest.approx(0.5 * full["loe"].iloc[0])
+    assert half["net_cf"].iloc[0] == pytest.approx(0.5 * full["net_cf"].iloc[0])
+
+
+def test_breakeven_returns_lower_bound_when_always_profitable():
+    """With no capex and a profitable well even at the lowest price, breakeven is `lo`."""
+    a = replace(Assumptions(), capex=0.0, loe_fixed=0.0, loe_var=0.0, oil_diff=0.0)
+    assert breakeven_price(declining(), a, lo=0.01) == pytest.approx(0.01)
