@@ -40,6 +40,19 @@ class Assumptions:
         return self.working_interest * (1 - self.royalty)
 
 
+def check_prices(name, prices):
+    """Raise ValueError if any price is NaN or infinite.
+
+    A missing price would make that month's cash flow NaN (even with zero
+    volume), and pandas sums skip NaN, silently misstating NPV.
+    """
+    bad = ~np.isfinite(prices)
+    if bad.any():
+        first = tuple(int(i) for i in np.argwhere(bad)[0])
+        where = f", first at index {first[-1]}" if first else ""
+        raise ValueError(f"{name} has {int(bad.sum())} missing or non-finite value(s){where}")
+
+
 def cash_flow(volumes, a, oil_prices=None, gas_prices=None, include_capex=False):
     """Monthly cash flow table.
 
@@ -49,12 +62,15 @@ def cash_flow(volumes, a, oil_prices=None, gas_prices=None, include_capex=False)
                  historical prices or a price deck; defaults to the flat a.oil_price
     gas_prices : the same for Henry Hub $/MCF; defaults to the flat a.gas_price
     include_capex : charge a.capex in the first month (full-cycle economics)
+    Raises ValueError if any price (given or flat) is NaN or infinite.
     """
     cf = volumes[["date"]].copy().reset_index(drop=True)
     oil = volumes["oil_bbl"].fillna(0).to_numpy(float)
     gas = volumes["gas_mcf"].fillna(0).to_numpy(float) if "gas_mcf" in volumes else np.zeros_like(oil)
     wti = np.asarray(oil_prices, float) if oil_prices is not None else np.full_like(oil, a.oil_price)
     hh = np.asarray(gas_prices, float) if gas_prices is not None else np.full_like(oil, a.gas_price)
+    check_prices("oil_prices", wti)
+    check_prices("gas_prices", hh)
 
     cf["oil_bbl"], cf["gas_mcf"] = oil, gas
     cf["oil_price"] = wti + a.oil_diff

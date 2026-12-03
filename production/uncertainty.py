@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from production.decline import DeclineFit, nominal_from_effective_annual, nominal_from_effective_initial
+from production.economics import check_prices
 
 
 @dataclass
@@ -51,11 +52,14 @@ def npv_paths(oil, gas, oil_price, gas_price, a, loe_fixed=None, capex=None, inc
     loe_fixed, capex     : optional per-simulation arrays (sims,) overriding a
     Returns a dict: npv (sims,) and keep, the (sims, months) mask of months
     before the economic limit.
+    Raises ValueError if any price is NaN or infinite.
     """
     oil, gas = np.atleast_2d(np.nan_to_num(oil)), np.atleast_2d(np.nan_to_num(gas))
     s, m = oil.shape
     lf = np.full((s, 1), a.loe_fixed) if loe_fixed is None else np.asarray(loe_fixed, float).reshape(s, 1)
     cx = np.full(s, a.capex) if capex is None else np.asarray(capex, float).reshape(s)
+    check_prices("oil_price", oil_price)
+    check_prices("gas_price", gas_price)
     oil_p = np.broadcast_to(oil_price, (s, m)) + a.oil_diff
     gas_p = np.broadcast_to(gas_price, (s, m)) * a.gas_diff_pct
     oil_rev, gas_rev = a.nri * oil * oil_p, a.nri * gas * gas_p

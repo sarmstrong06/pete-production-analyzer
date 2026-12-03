@@ -106,6 +106,14 @@ def test_pdf_report(mode):
     assert pdf[:5] == b"%PDF-" and len(pdf) > 50_000
 
 
+@pytest.mark.parametrize("name", ["wti0", "hh0"])
+def test_zero_first_year_price_cannot_be_simulated(name):
+    """The base case works at $0, but the simulation scales prices by the first year's."""
+    _, r = run(**{name: 0})
+    with pytest.raises(model.AppraisalError, match="non-zero"):
+        model.monte_carlo(r, model.mc_table(r), 200)
+
+
 def test_page_builds():
     import dash_app
     render(dash_app.app.layout())

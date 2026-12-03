@@ -657,6 +657,8 @@ def monte_carlo(r, table, n_sims):
         ranges[row["key"]] = Range(lo, ml, hi)
     oil_w = r.product == "oil"
     a, oil_deck, gas_deck = r.a, r.oil_deck, r.gas_deck
+    if oil_deck[0] == 0 or gas_deck[0] == 0:  # sampled prices scale the deck by price / first year
+        raise AppraisalError("The simulation needs non-zero first-year WTI and Henry Hub prices.", "mc")
 
     def in_place_of(v):
         if oil_w:

@@ -207,3 +207,32 @@ def test_breakeven_returns_lower_bound_when_always_profitable():
     """With no capex and a profitable well even at the lowest price, breakeven is `lo`."""
     a = replace(Assumptions(), capex=0.0, loe_fixed=0.0, loe_var=0.0, oil_diff=0.0)
     assert breakeven_price(declining(), a, lo=0.01) == pytest.approx(0.01)
+
+
+# --- Bad prices ---------------------------------------------------------------
+
+@pytest.mark.parametrize("name", ["oil_prices", "gas_prices"])
+@pytest.mark.parametrize("bad", [np.nan, np.inf, None])
+def test_missing_or_infinite_price_raises(name, bad):
+    """Even with zero volume: NaN * 0 is NaN, which pandas sums would silently skip."""
+    vol = volumes([1000, 1000, 1000])  # no gas
+    with pytest.raises(ValueError, match=f"{name} has 1 missing or non-finite.*index 1"):
+        cash_flow(vol, Assumptions(), **{name: [2.5, bad, 2.5]})
+
+
+@pytest.mark.parametrize("field", ["oil_price", "gas_price"])
+def test_nan_flat_price_raises(field):
+    with pytest.raises(ValueError, match=f"{field}s has 2 missing"):
+        cash_flow(volumes([1000, 1000]), replace(Assumptions(), **{field: np.nan}))
+
+
+@pytest.mark.parametrize("product, other", [("oil", "gas_prices"), ("gas", "oil_prices")])
+def test_breakeven_rejects_nan_price_of_other_stream(product, other):
+    with pytest.raises(ValueError, match=other):
+        breakeven_price(volumes([1000, 1000]), Assumptions(), product, **{other: [2.5, np.nan]})
+
+
+def test_zero_and_negative_prices_are_allowed():
+    """Waha gas has traded below zero."""
+    cf = cash_flow(volumes([5000, 5000], gas=[100, 100]), Assumptions(), gas_prices=[0.0, -1.0])
+    assert len(cf) == 2 and np.isfinite(cf["pv"]).all()

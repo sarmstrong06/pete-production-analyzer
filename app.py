@@ -948,6 +948,8 @@ with unc_tab:
                 "**P10** the high case.")
     if not pay["net_pay_ft"] or in_place <= 0:
         st.info("No pay in the log zone, so there is nothing to simulate.", icon="ℹ️")
+    elif oil_deck[0] == 0 or gas_deck[0] == 0:  # sampled prices scale the deck by price / first year
+        st.error("The simulation needs non-zero first-year WTI and Henry Hub prices.")
     else:
         oil_w = product == "oil"
         h0, phi0, sw0 = pay["net_pay_ft"], pay["avg_phi"], pay["avg_sw"]

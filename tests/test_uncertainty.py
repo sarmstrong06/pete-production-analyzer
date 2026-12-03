@@ -48,6 +48,16 @@ def test_npv_paths_per_simulation_overrides():
     assert r[1] - r[0] == pytest.approx(4e6 * 1.1 ** (-0.5 / 12))  # capex in month 0, discounted mid-month
 
 
+@pytest.mark.parametrize("name", ["oil_price", "gas_price"])
+@pytest.mark.parametrize("bad", [np.nan, np.inf])
+def test_npv_paths_rejects_bad_prices_like_cash_flow(name, bad):
+    oil = np.full((2, 3), 1000.0)
+    prices = {"oil_price": np.full((2, 3), 70.0), "gas_price": np.full((2, 3), 3.0)}
+    prices[name][1, 2] = bad
+    with pytest.raises(ValueError, match=f"{name} has 1 missing or non-finite.*index 2"):
+        npv_paths(oil, oil * 0, a=Assumptions(), **prices)
+
+
 def test_scaled_forecasts_match_type_curve():
     start, b, d1, dt, ql = "2026-01-01", 1.1, 0.7, 0.08, 5.0
     rate, uvol = unit_volumes(start, b, d1, dt)
